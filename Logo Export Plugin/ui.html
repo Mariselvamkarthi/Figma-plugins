@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+
+<body style="font-family: Be Vietnam Pro; padding: 20px; text-align: center; background-color: rgb(255, 255, 255);">
+    <h3>Export Logo Assets</h3>
+    <h5 style="margin-bottom: 24px;">(iOS & Android)</h5>
+    <button id="exportBtn"
+        style="padding: 10px 20px; font-family: Be Vietnam Pro; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">
+        Create & Export Assets
+    </button>
+
+    <script>
+        document.getElementById('exportBtn').onclick = () => {
+            parent.postMessage({ pluginMessage: { type: 'export' } }, '*');
+        };
+
+        onmessage = async (event) => {
+            const msg = event.data.pluginMessage;
+            if (msg.type === 'exported-files') {
+                const zip = new JSZip();
+                for (const file of msg.files) {
+                    zip.file(file.name, file.bytes);
+                }
+                const content = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'logo_assets_ios_android.zip';
+                a.click();
+                parent.postMessage({ pluginMessage: { type: 'done' } }, '*');
+            }
+        };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+</body>
+
+</html>

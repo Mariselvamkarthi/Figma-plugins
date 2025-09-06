@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h3>Create Spacing System</h3>
+    <button id="create">Generate</button>
+
+    <script>
+      document.getElementById('create').onclick = () => {
+        parent.postMessage({ pluginMessage: { type: 'generate' } }, '*');
+      };
+    </script>
+  </body>
+</html>

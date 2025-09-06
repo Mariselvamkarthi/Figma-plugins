@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h3>Design to Code (Qwen2 - OpenRouter)</h3>
+  <button id="genBtn">Generate Code</button>
+  <textarea id="codeOutput" style="width:100%;height:200px;"></textarea>
+
+  <script>
+    const OPENROUTER_API_KEY = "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"; // 🔄 Replace with real key
+
+    async function callQwen2ViaOpenRouter(prompt) {
+      try {
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "qwen/qwen2-7b-instruct",  // ✅ Specific model name
+            messages: [
+              { role: "system", content: "You are a frontend developer. Convert UI to HTML/CSS." },
+              { role: "user", content: prompt }
+            ],
+            max_tokens: 500
+          })
+        });
+
+        const data = await response.json();
+        const generatedCode = data?.choices?.[0]?.message?.content || "No code generated.";
+        document.getElementById('codeOutput').value = generatedCode;
+      } catch (err) {
+        document.getElementById('codeOutput').value = "Error: " + err.message;
+      }
+    }
+
+    document.getElementById('genBtn').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'generate-code' } }, '*');
+    };
+
+    onmessage = async (event) => {
+      const msg = event.data.pluginMessage;
+      if (msg.type === 'send-to-api') {
+        const prompt = `Convert this design to HTML and CSS:\n${msg.designInfo}`;
+        await callQwen2ViaOpenRouter(prompt);
+      }
+    };
+  </script>
+</body>
+</html>

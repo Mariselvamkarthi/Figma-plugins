@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Button Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      }
+    </style>
+  </head>
+  <body class="p-4">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      function App() {
+        const [componentName, setComponentName] = React.useState("Button");
+        const [baseColor, setBaseColor] = React.useState("#3B82F6");
+        const [creating, setCreating] = React.useState(false);
+
+        const handleCreate = () => {
+          setCreating(true);
+          parent.postMessage(
+            { pluginMessage: { type: "create-button", componentName, baseColor } },
+            "*"
+          );
+          setTimeout(() => setCreating(false), 700);
+        };
+
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Component Name</label>
+              <input
+                className="w-full border rounded px-2 py-1"
+                value={componentName}
+                onChange={(e) => setComponentName(e.target.value)}
+                placeholder="Component name"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Base Color</label>
+              <input
+                type="color"
+                className="w-16 h-8 border rounded"
+                value={baseColor}
+                onChange={(e) => setBaseColor(e.target.value)}
+              />
+            </div>
+
+            <button
+              onClick={handleCreate}
+              disabled={creating}
+              className={
+                "w-full px-4 py-2 rounded text-white " +
+                (creating ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700")
+              }
+            >
+              {creating ? "Creating..." : "Generate Component Set"}
+            </button>
+
+            <p className="text-xs text-gray-500 mt-2">
+              The plugin creates four variants (Default, Hover, Pressed, Disabled) and combines them into a Component Set.
+            </p>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>

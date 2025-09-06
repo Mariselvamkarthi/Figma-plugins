@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 14px;
+        background-color: #ffffff;
+        color: #333;
+        padding: 20px;
+        margin: 0;
+      }
+
+      h2 {
+        margin-top: 0;
+        font-size: 18px;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .section {
+        margin-bottom: 20px;
+      }
+
+      label {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        margin: 8px 0 4px;
+      }
+
+      .icon {
+        width: 16px;
+        height: 16px;
+        margin-left: 6px;
+        cursor: pointer;
+      }
+
+      .tooltip {
+        position: relative;
+        display: inline-block;
+      }
+
+      .tooltip .tooltiptext {
+        visibility: hidden;
+        background-color: #333;
+        color: #fff;
+        text-align: left;
+        border-radius: 4px;
+        padding: 6px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 0;
+        opacity: 0;
+        transition: opacity 0.3s;
+        width: max-content;
+        max-width: 240px;
+        font-size: 12px;
+      }
+
+      .tooltip:hover .tooltiptext {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .radio-group, .rename-group {
+        margin-top: 6px;
+      }
+
+      .radio-group label, .rename-group label {
+        display: inline-block;
+        margin-right: 12px;
+        font-weight: normal;
+      }
+
+      select, input[type="text"] {
+        width: 100%;
+        padding: 8px;
+        margin-top: 6px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+      }
+
+      .button-row {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+      }
+
+      button {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.2s ease-in-out;
+      }
+
+      #clone-btn {
+        background-color: #007bff;
+        color: white;
+      }
+
+      #clone-btn:hover {
+        background-color: #0056b3;
+      }
+
+      #close-btn {
+        background-color: #e0e0e0;
+        color: #333;
+      }
+
+      #close-btn:hover {
+        background-color: #c2c2c2;
+      }
+
+      #status {
+        margin-top: 12px;
+        font-weight: bold;
+      }
+
+      #output {
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 10px;
+        margin-top: 10px;
+        max-height: 150px;
+        overflow-y: auto;
+        font-size: 13px;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2><i data-lucide="copy"></i> Clone Components + Prototypes</h2>
+
+    <div class="section">
+      <label>Clone Target
+        <div class="tooltip">
+          <i data-lucide="help-circle" class="icon"></i>
+          <span class="tooltiptext">Choose whether to clone to the current page or another page.</span>
+        </div>
+      </label>
+      <div class="radio-group">
+        <label><input type="radio" name="target" value="same" checked> Same Page</label>
+        <label><input type="radio" name="target" value="other"> Other Page</label>
+      </div>
+      <select id="page-select" disabled></select>
+    </div>
+
+    <div class="section">
+      <label>Rename Mode
+        <div class="tooltip">
+          <i data-lucide="edit-3" class="icon"></i>
+          <span class="tooltiptext">
+            Choose how cloned items are renamed:<br>
+            • Suffix: Add text at the end<br>
+            • Prefix: Add text at the beginning<br>
+            • Custom: Entirely custom names
+          </span>
+        </div>
+      </label>
+      <div class="rename-group">
+        <label><input type="radio" name="rename" value="suffix" checked> Suffix</label>
+        <label><input type="radio" name="rename" value="prefix"> Prefix</label>
+        <label><input type="radio" name="rename" value="custom"> Custom</label>
+      </div>
+      <input type="text" id="rename-value" placeholder="Enter rename value (e.g., _copy)">
+    </div>
+
+    <div class="button-row">
+      <button id="clone-btn"><i data-lucide="repeat" class="icon"></i> Clone</button>
+      <button id="close-btn"><i data-lucide="x-circle" class="icon"></i> Close</button>
+    </div>
+
+    <p id="status"></p>
+    <div id="output"></div>
+
+    <script>
+      // Load icons
+      lucide.createIcons();
+
+      const statusElem = document.getElementById('status');
+      const outputElem = document.getElementById('output');
+      const pageSelect = document.getElementById('page-select');
+
+      onmessage = (event) => {
+        const msg = event.data.pluginMessage;
+
+        if (msg.type === 'pages') {
+          msg.pages.forEach(pageName => {
+            const option = document.createElement('option');
+            option.value = pageName;
+            option.innerText = pageName;
+            pageSelect.appendChild(option);
+          });
+        }
+
+        if (msg.type === 'status') {
+          statusElem.innerText = msg.message;
+          statusElem.style.color = msg.message.startsWith('✅') ? 'green' : 'red';
+          outputElem.innerHTML = '';
+        }
+
+        if (msg.type === 'warning') {
+          statusElem.innerText = msg.message;
+          statusElem.style.color = 'orange';
+        }
+
+        if (msg.type === 'cloned-list') {
+          statusElem.innerText = msg.message;
+          statusElem.style.color = 'green';
+
+          const list = document.createElement('ul');
+          msg.clonedItems.forEach(item => {
+            const li = document.createElement('li');
+            li.innerText = `• ${item.name} — Page: ${item.page}, X: ${item.x}, Y: ${item.y}`;
+            list.appendChild(li);
+          });
+          outputElem.innerHTML = '';
+          outputElem.appendChild(list);
+        }
+      };
+
+      document.querySelectorAll('input[name="target"]').forEach(radio => {
+        radio.onclick = () => {
+          pageSelect.disabled = (radio.value !== 'other');
+        };
+      });
+
+      document.getElementById('clone-btn').onclick = () => {
+        const useSamePage = document.querySelector('input[name="target"]:checked').value === 'same';
+        const page = pageSelect.value;
+        const renameValue = document.getElementById('rename-value').value.trim();
+        const renameMode = document.querySelector('input[name="rename"]:checked').value;
+
+        if (!renameValue) {
+          statusElem.innerText = '⚠️ Enter rename value!';
+          statusElem.style.color = 'red';
+          return;
+        }
+
+        parent.postMessage({
+          pluginMessage: {
+            type: 'clone',
+            page,
+            useSamePage,
+            renameMode,
+            renameValue
+          }
+        }, '*');
+
+        statusElem.innerText = '⏳ Cloning...';
+        statusElem.style.color = 'blue';
+        outputElem.innerHTML = '';
+      };
+
+      document.getElementById('close-btn').onclick = () => {
+        parent.postMessage({ pluginMessage: { type: 'close' } }, '*');
+      };
+    </script>
+  </body>
+</html>

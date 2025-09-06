@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: sans-serif; margin: 16px; }
+    input { padding: 6px; margin-bottom: 8px; width: 100%; }
+    button { padding: 8px; width: 100%; margin-top: 8px; cursor: pointer; }
+    .swatch { width: 40px; height: 40px; display: inline-block; margin: 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h3>Color Shades Generator</h3>
+  <input type="text" id="baseColor" value="#3F51B5" />
+  <button id="generate">Generate Shades</button>
+  <div id="preview"></div>
+  <button id="insert">Insert Shades to Canvas</button>
+  <button id="close">Close</button>
+
+  <script>
+    // === Color Utils ===
+    function hexToHsl(hex) {
+      hex = hex.replace(/^#/, '');
+      let r = parseInt(hex.substring(0,2), 16) / 255;
+      let g = parseInt(hex.substring(2,4), 16) / 255;
+      let b = parseInt(hex.substring(4,6), 16) / 255;
+
+      let max = Math.max(r,g,b), min = Math.min(r,g,b);
+      let h, s, l = (max+min)/2;
+
+      if(max === min){
+        h = s = 0;
+      } else {
+        let d = max-min;
+        s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+        switch(max){
+          case r: h = (g-b)/d + (g<b?6:0); break;
+          case g: h = (b-r)/d + 2; break;
+          case b: h = (r-g)/d + 4; break;
+        }
+        h /= 6;
+      }
+      return [Math.round(h*360), s, l];
+    }
+
+    function hslToHex(h, s, l){
+      h /= 360;
+      let r, g, b;
+      if(s === 0){
+        r = g = b = l;
+      } else {
+        function hue2rgb(p, q, t){
+          if(t<0) t+=1;
+          if(t>1) t-=1;
+          if(t<1/6) return p+(q-p)*6*t;
+          if(t<1/2) return q;
+          if(t<2/3) return p+(q-p)*(2/3-t)*6;
+          return p;
+        }
+        let q = l < 0.5 ? l*(1+s) : l+s-l*s;
+        let p = 2*l - q;
+        r = hue2rgb(p,q,h+1/3);
+        g = hue2rgb(p,q,h);
+        b = hue2rgb(p,q,h-1/3);
+      }
+      return "#" + [r,g,b].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+    }
+
+    function generateShades(baseHex, steps=4){
+      let [h, s, l] = hexToHsl(baseHex);
+      let shades = [];
+
+      for(let i=steps; i>0; i--){
+        let newL = Math.min(1, l + i*0.1); // lighter
+        shades.push(hslToHex(h, s, newL));
+      }
+
+      shades.push(baseHex); // original
+
+      for(let i=1; i<=steps; i++){
+        let newL = Math.max(0, l - i*0.1); // darker
+        shades.push(hslToHex(h, s, newL));
+      }
+
+      return shades;
+    }
+
+    // === UI Events ===
+    let currentShades = [];
+
+    document.getElementById('generate').onclick = () => {
+      const base = document.getElementById('baseColor').value;
+      currentShades = generateShades(base, 4);
+      const preview = document.getElementById('preview');
+      preview.innerHTML = '';
+      currentShades.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'swatch';
+        div.style.background = c;
+        div.title = c;
+        preview.appendChild(div);
+      });
+    };
+
+    document.getElementById('insert').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'create-shades', shades: currentShades } }, '*');
+    };
+
+    document.getElementById('close').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'close' } }, '*');
+    };
+  </script>
+</body>
+</html>

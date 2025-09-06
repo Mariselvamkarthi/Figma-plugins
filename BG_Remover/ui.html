@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+
+<body style="text-align: center;">
+    <h3 style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">Background Remover</h3>
+    <button id="removeBg"
+        style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: rgb(20, 238, 93); font-size: medium; padding: 10px 10px; border: none; border-radius: 8px;">Remove
+        Background</button>
+    <script>
+        document.getElementById('removeBg').onclick = () => {
+            parent.postMessage({ pluginMessage: { type: 'remove-bg' } }, '*');
+        };
+    </script>
+</body>
+
+</html>

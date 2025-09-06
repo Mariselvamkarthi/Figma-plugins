@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design System Variable Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --background-start: #eef2f7;
+      --background-end: #dce4ee;
+      --card-background: #ffffff;
+      --border-color: #d1d9e6;
+      --primary-color: #007bff;
+      --secondary-color: #6a7c98;
+      --text-dark: #2c3e50;
+      --text-light: #9ba8b8;
+      --shadow-light: rgba(0, 0, 0, 0.08);
+      --shadow-heavy: rgba(0, 0, 0, 0.15);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, var(--background-start), var(--background-end));
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 2rem;
+    }
+
+    .main-wrapper {
+      max-width: 480px;
+      max-height: 620px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--card-background);
+      border: 1px solid var(--border-color);
+    }
+
+    .header {
+      padding: 1.5rem 2rem;
+      background: var(--card-background);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      align-items: flex-start;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .header-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .header-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background-color: #fafbfc;
+      color: var(--text-dark);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      font-size: 1rem;
+      outline: none;
+      box-sizing: border-box; /* Explicitly set for robust layout */
+    }
+
+    .header-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.15);
+    }
+
+    .container {
+      padding: 2rem;
+      overflow-y: auto;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    
+    /* 🎨 Rich Look Scrollbar (no arrows) */
+    .container::-webkit-scrollbar {
+      width: 12px;
+      background-color: #F5F5F5;
+    }
+
+    .container::-webkit-scrollbar-track {
+      background-color: #F5F5F5;
+      border-radius: 10px;
+      -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .container::-webkit-scrollbar-thumb {
+      border-radius: 10px;
+      background-color: var(--secondary-color);
+      -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 🚫 Hide the arrows */
+    .container::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Firefox support */
+    .container {
+      scrollbar-width: thin;
+      scrollbar-color: var(--secondary-color) #F5F5F5;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.75rem;
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+    
+    .section {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .field {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 1rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        transition: all 0.2s ease;
+        position: relative; /* For positioning the remove button */
+    }
+
+    .field:hover {
+        background: #f1f5f9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Specific grid for color fields to handle name, color picker, and preview */
+    .field.is-color-field {
+        grid-template-columns: 1fr 1fr auto;
+    }
+    
+    /* Grid for dynamically added fields with a remove button */
+    .field.removable-field {
+      grid-template-columns: 1fr 2fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .field.is-color-field.removable-field {
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 0.75rem;
+    }
+    
+    .field-label-input {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: #ffffff;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .field-label-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    }
+    
+    .input-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .field input[type="text"].color-value,
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--text-dark);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      outline: none;
+      box-sizing: border-box;
+      font-size: 0.95rem;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    }
+    
+    .color-preview {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid var(--border-color);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+    }
+    
+    .color-input {
+        opacity: 0;
+        position: absolute;
+        pointer-events: none;
+    }
+    
+    .remove-btn {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: color 0.2s ease;
+      border-radius: 50%;
+      line-height: 1;
+      padding: 0;
+      border: none;
+      background: none;
+    }
+    
+    .remove-btn:hover {
+      color: #dc3545;
+      background-color: rgba(220, 53, 69, 0.1);
+    }
+
+    .add-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 12px;
+      border: 2px dashed var(--border-color);
+      background: #fafbfc;
+      color: var(--secondary-color);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 0.5rem;
+    }
+
+    .add-btn:hover {
+      background: #e9eff5;
+      color: var(--primary-color);
+      border-color: var(--primary-color);
+      transform: translateY(-1px);
+    }
+
+    .footer {
+      padding: 1.5rem 2rem;
+      background: var(--card-background);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary-color);
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+
+    .submit-btn:hover {
+      background: #0066cc;
+      box-shadow: 0 6px 18px rgba(0, 123, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-wrapper">
+    <div class="header">
+        <span class="header-title">Design System Creator</span>
+        <input type="text" id="system-name" class="header-input" value="My Design System" placeholder="System Name" />
+    </div>
+
+    <div class="container">
+
+      <h2>Colors</h2>
+      <div class="section" id="colors-section">
+        <div class="field is-color-field">
+          <input type="text" class="field-label-input" value="Primary" />
+          <input type="text" class="color-value" value="#007bff" />
+          <div class="color-preview" style="background-color: #007bff;" onclick="this.nextElementSibling.click()"></div>
+          <input type="color" class="color-input" value="#007bff" oninput="updateColorPreview(this)" />
+        </div>
+        <div class="field is-color-field">
+          <input type="text" class="field-label-input" value="Secondary" />
+          <input type="text" class="color-value" value="#6c757d" />
+          <div class="color-preview" style="background-color: #6c757d;" onclick="this.nextElementSibling.click()"></div>
+          <input type="color" class="color-input" value="#6c757d" oninput="updateColorPreview(this)" />
+        </div>
+        <div class="field is-color-field">
+          <input type="text" class="field-label-input" value="Accent" />
+          <input type="text" class="color-value" value="#ffc107" />
+          <div class="color-preview" style="background-color: #ffc107;" onclick="this.nextElementSibling.click()"></div>
+          <input type="color" class="color-input" value="#ffc107" oninput="updateColorPreview(this)" />
+        </div>
+        <div class="add-btn" onclick="addField('colors-section', 'color')">+ Add Color</div>
+      </div>
+
+      <h2>Typography</h2>
+      <div class="section" id="typography-section">
+        <div class="field">
+          <input type="text" class="field-label-input" value="H1" />
+          <div class="input-group">
+            <input type="number" value="32" placeholder="px" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="H2" />
+          <div class="input-group">
+            <input type="number" value="24" placeholder="px" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="H3" />
+          <div class="input-group">
+            <input type="number" value="20" placeholder="px" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="Body" />
+          <div class="input-group">
+            <input type="number" value="16" placeholder="px" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="Caption" />
+          <div class="input-group">
+            <input type="number" value="12" placeholder="px" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="add-btn" onclick="addField('typography-section', 'typography')">+ Add Typography</div>
+      </div>
+
+      <h2>Spacing</h2>
+      <div class="section" id="spacing-section">
+        <div class="field">
+          <input type="text" class="field-label-input" value="XS4" />
+          <div class="input-group">
+            <input type="number" value="4" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="S6" />
+          <div class="input-group">
+            <input type="number" value="6" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="M8" />
+          <div class="input-group">
+            <input type="number" value="8" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="MD16" />
+          <div class="input-group">
+            <input type="number" value="16" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="L24" />
+          <div class="input-group">
+            <input type="number" value="24" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="XL32" />
+          <div class="input-group">
+            <input type="number" value="32" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="add-btn" onclick="addField('spacing-section', 'spacing')">+ Add Space</div>
+      </div>
+
+      <h2>Curves</h2>
+      <div class="section" id="curve-section">
+        <div class="field">
+          <input type="text" class="field-label-input" value="XS4" />
+          <div class="input-group">
+            <input type="number" value="4" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="S6" />
+          <div class="input-group">
+            <input type="number" value="6" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="M12" />
+          <div class="input-group">
+            <input type="number" value="12" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="L16" />
+          <div class="input-group">
+            <input type="number" value="16" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="add-btn" onclick="addField('curve-section', 'curve')">+ Add Curve</div>
+      </div>
+
+      <h2>Buttons & States</h2>
+      <div class="section" id="buttons-section">
+        <div class="field">
+          <input type="text" class="field-label-input" value="Default" />
+          <select>
+            <option>Default</option>
+            <option>Hover</option>
+            <option>Pressed</option>
+            <option>Disabled</option>
+          </select>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="Hover" />
+          <select>
+            <option>Default</option>
+            <option>Hover</option>
+            <option>Pressed</option>
+            <option>Disabled</option>
+          </select>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="Pressed" />
+          <select>
+            <option>Default</option>
+            <option>Hover</option>
+            <option>Pressed</option>
+            <option>Disabled</option>
+          </select>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="Disabled" />
+          <select>
+            <option>Default</option>
+            <option>Hover</option>
+            <option>Pressed</option>
+            <option>Disabled</option>
+          </select>
+        </div>
+        <div class="add-btn" onclick="addField('buttons-section', 'button')">+ Add Button State</div>
+      </div>
+
+      <h2>Icon Sizes</h2>
+      <div class="section" id="icons-section">
+        <div class="field">
+          <input type="text" class="field-label-input" value="S12" />
+          <div class="input-group">
+            <input type="number" value="12" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="M14" />
+          <div class="input-group">
+            <input type="number" value="14" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" class="field-label-input" value="L16" />
+          <div class="input-group">
+            <input type="number" value="16" />
+            <span>px</span>
+          </div>
+        </div>
+        <div class="add-btn" onclick="addField('icons-section', 'icon')">+ Add Icon Size</div>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <button class="submit-btn" onclick="submitVariables()">Generate Variables</button>
+    </div>
+  </div>
+
+  <script>
+    function updateColorPreview(input) {
+      const preview = input.previousElementSibling;
+      const valueInput = preview.previousElementSibling;
+      preview.style.backgroundColor = input.value;
+      valueInput.value = input.value.toUpperCase();
+    }
+
+    function removeField(button) {
+      const field = button.closest('.removable-field');
+      if (field) {
+        field.remove();
+      }
+    }
+
+    function addField(sectionId, type) {
+      const section = document.getElementById(sectionId);
+      const field = document.createElement("div");
+      field.classList.add("field", "removable-field");
+      
+      let innerHTML;
+
+      if (type === "color") {
+        field.classList.add("is-color-field");
+        innerHTML = `<input type="text" class="field-label-input" value="New Color" />
+                     <input type="text" class="color-value" value="#FFFFFF" />
+                     <div class="color-preview" style="background-color: #FFFFFF;" onclick="this.nextElementSibling.click()"></div>
+                     <input type="color" class="color-input" value="#FFFFFF" oninput="updateColorPreview(this)" />
+                     <button class="remove-btn" onclick="removeField(this)">x</button>`;
+      } else if (type === "button") {
+        innerHTML = `<input type="text" class="field-label-input" value="New State" />
+                     <select>
+                         <option>Default</option>
+                         <option>Hover</option>
+                         <option>Pressed</option>
+                         <option>Disabled</option>
+                     </select>
+                     <button class="remove-btn" onclick="removeField(this)">x</button>`;
+      } else {
+        innerHTML = `<input type="text" class="field-label-input" value="New ${type}" />
+                     <div class="input-group">
+                       <input type="number" value="0" />
+                       <span>px</span>
+                     </div>
+                     <button class="remove-btn" onclick="removeField(this)">x</button>`;
+      }
+      
+      field.innerHTML = innerHTML;
+
+      const addBtn = section.querySelector('.add-btn');
+      section.insertBefore(field, addBtn);
+    }
+
+    function submitVariables() {
+      const systemName = document.getElementById("system-name").value || "Design System";
+
+      const data = {
+        systemName,
+        "colors-section": [],
+        "typography-section": [],
+        "buttons-section": [],
+        "spacing-section": [],
+        "curve-section": [],
+        "icons-section": []
+      };
+
+      ["colors-section", "typography-section", "buttons-section", "spacing-section", "curve-section", "icons-section"].forEach(id => {
+        const section = document.getElementById(id);
+        data[id] = [];
+        section.querySelectorAll(".field").forEach(f => {
+          const nameInput = f.querySelector(".field-label-input");
+          const valueInput = f.querySelector("input[type='color']") || f.querySelector("input[type='number']") || f.querySelector("select") || f.querySelector("input[type='text'].color-value");
+          
+          if (nameInput && valueInput) {
+             data[id].push({
+               name: nameInput.value,
+               value: valueInput.value
+             });
+          }
+        });
+      });
+
+      parent.postMessage({
+        pluginMessage: {
+          type: "create-variables",
+          payload: data
+        }
+      }, "*");
+    }
+  </script>
+</body>
+
+</html>

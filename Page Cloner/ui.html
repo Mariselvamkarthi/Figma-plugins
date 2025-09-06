@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      width: 300px;
+      background-color: #f9f9f9;
+    }
+
+    h3 {
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      font-size: 18px;
+    }
+
+    .icon {
+      margin-right: 8px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background-color: #007aff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background-color: #005bb5;
+    }
+
+    .tooltip {
+      margin-left: 5px;
+      cursor: pointer;
+      color: #888;
+    }
+
+    .tooltip:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      background: #333;
+      color: #fff;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      top: 25px;
+      left: 0;
+      z-index: 10;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h3>
+    <span class="icon">📄</span> Duplicate Page
+  </h3>
+
+  <label for="pageName">
+    📝 New Page Name
+    <span class="tooltip" data-tooltip="Enter a name for the duplicated page.">❓</span>
+  </label>
+  <input id="pageName" type="text" placeholder="e.g., Home Page Copy" />
+
+  <button id="duplicateBtn">📄 Duplicate Page</button>
+
+  <div class="footer">All components and frames will be cloned.</div>
+
+  <script>
+    document.getElementById("duplicateBtn").onclick = () => {
+      const pageName = document.getElementById("pageName").value;
+      parent.postMessage({ pluginMessage: { type: 'duplicate-page', pageName } }, '*');
+    };
+  </script>
+</body>
+</html>

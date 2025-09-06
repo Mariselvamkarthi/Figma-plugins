@@ -1,0 +1,8 @@
+{
+  "name": "Space System Generator",
+  "id": "space-system-generator",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "api": "1.0.0"
+}
